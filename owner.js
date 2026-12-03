@@ -15,11 +15,17 @@
   var WAIT_KEY = 'lc-owner-wait';          // when a run of wrong PINs can be tried again
   var MAX_MISSES = 5, WAIT_MS = 30000;
 
-  // Everything behind the door. Each tool is a page of its own, shown inside this view.
+  // Everything behind the door. Each tool is a page of its own, shown inside this view, except one marked
+  // newTab: Lucy Looped has a real lock of its own, on its server, and Safari won't let a page framed from
+  // another site keep that lock's key, so it opens in a tab of its own and asks for its own passphrase.
   var TOOLS = [
     { name: 'Schedule builder',
       note: 'La Prima Uguaglianza è L’equità. Four weeks of shifts, shared fairly.',
-      src: '/scheduler/' }
+      src: '/scheduler/' },
+    { name: 'Lucy Looped',
+      note: 'Her app, in a tab of its own. It asks for its own passphrase.',
+      src: 'https://claudelucy.netlify.app/looped/',
+      newTab: true }
   ];
 
   // The button's face, drawn once and used at two sizes (the button, and the emblem over the PIN pad).
@@ -113,7 +119,7 @@
               '<span class="ow-tool-no">' + ('0' + (i + 1)).slice(-2) + '</span>' +
               '<span class="ow-tool-name">' + t.name + '</span>' +
               '<span class="ow-tool-note">' + t.note + '</span>' +
-              '<span class="ow-tool-go">Open</span></button>';
+              '<span class="ow-tool-go">' + (t.newTab ? 'Open ↗' : 'Open') + '</span></button>';
           }).join('') + '</div>' +
         '</section>' +
       '</div>';
@@ -158,6 +164,10 @@
   }
 
   function openTool(tool) {
+    if (tool.newTab) {                        // opened straight from the tap, so no pop-up blocker stops it
+      window.open(tool.src, '_blank', 'noopener');
+      return;
+    }
     show('tool');
     var frame = document.createElement('iframe');
     frame.className = 'ow-frame';
